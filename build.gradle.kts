@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.PathSensitivity
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
@@ -7,6 +8,8 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.18.1" // Gradle IntelliJ Plugin
     alias(libs.plugins.kotlin) // Kotlin support
     alias(libs.plugins.changelog) // Gradle Changelog Plugin
+    alias(libs.plugins.kover) // Coverage, uploaded to CodeCov by the build workflow
+    alias(libs.plugins.qodana) // Qodana static analysis (see .run/Run Qodana)
 }
 
 group = providers.gradleProperty("pluginGroup").get()
@@ -119,6 +122,11 @@ changelog {
 tasks {
     wrapper {
         gradleVersion = providers.gradleProperty("gradleVersion").get()
+    }
+
+    test {
+        // testData sits outside processed resources; without this an edit there doesn't re-run tests
+        inputs.dir("src/test/testData").withPathSensitivity(PathSensitivity.RELATIVE)
     }
 
     publishPlugin {
